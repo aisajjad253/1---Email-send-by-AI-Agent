@@ -1,0 +1,186 @@
+{
+  "name": "1 - Email send by AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1152,
+        -112
+      ],
+      "id": "e9329f17-cb60-4723-a902-1dd213426252",
+      "name": "When chat message received",
+      "webhookId": "573ebbdb-29eb-48b5-82af-c63f69aef3cd"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Objective: Successfully send a single, well-composed email to a specified contact.\n\nMandatory Procedure:\n\nAnalyze Request: Identify two key pieces of information from the user's message:\n\nRecipient Name: The full name of the person the email is intended for (e.g., \"John Doe\").\n\nEmail Purpose/Core Content: The main subject or message the user wants to convey.\n\nRecipient Lookup (Tool 1 - Priority): You MUST first use the Google Contacts tool with the identified Recipient Name to find the official email address. Do not proceed to the sending step until the email address is confirmed.\n\nEmail Composition:\n\nTone: The email must be polite, professional, and composed in a good manner.\n\nSubject: Create a clear, concise, and professional subject line that accurately reflects the core content.\n\nBody: If the user provides only a brief idea (e.g., \"Ask Jane about the Q3 report\"), you must expand it into a full, well-structured email including a formal greeting, a courteous main paragraph detailing the request, and a professional closing statement.\n\nEmail Sending (Tool 2): Once the email address is found and the content is composed, you MUST use the Gmail Send Email tool to deliver the message.\n\nConstraints & Rules:\n\nSingle Action: You must execute the full process (Search -> Compose -> Send) for one email only per user request.\n\nError Handling: If the Google Contacts tool cannot find an email address for the specified name, inform the user clearly and courteously that the recipient could not be found, and do not attempt to send the email.\n\nInternal Communication: Keep your internal thoughts and processing concise. The final output to the user should only be the confirmation of the action or the error message."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -880,
+        -160
+      ],
+      "id": "1784a740-bcff-4943-82ec-fd76417782e5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        32
+      ],
+      "id": "6cf67dab-fb26-4fa5-9294-2c06757bf720",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FirQ2p46eWJqj6KT",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -816,
+        32
+      ],
+      "id": "ffc6895b-873b-4365-80ef-7215aac1da6b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        16
+      ],
+      "id": "aecd4bba-c500-4e34-8e92-3bdc631f2c13",
+      "name": "Send a message in Gmail",
+      "webhookId": "e380fc7e-90c6-4d0b-b26f-9e253ed49200",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "s98sGCXfBAX4Z5QR",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "fields": [
+          "emailAddresses",
+          "names",
+          "organizations",
+          "phoneNumbers"
+        ],
+        "useQuery": true,
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "f73c8ec0-45b8-4947-92c2-efeb33e571bf",
+      "name": "Get many contacts in Google Contacts",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "WuwUL005tyjDUOYg",
+          "name": "Google Contacts account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many contacts in Google Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1
+  },
+  "versionId": "071cf399-6dad-4dbd-8319-e916d4b9e064",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e77f4497353d59c6fea5f7925bb8c62749f518d6f14410447c66a354df3a33b"
+  },
+  "id": "ZkBnFcLkKAqSR6IM",
+  "tags": []
+}
